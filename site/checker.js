@@ -30,7 +30,7 @@ export function links(text) {
 const find = pattern => text => [...text.matchAll(pattern)].map(m => ({ start: m.index, end: m.index + m[0].length }));
 const NEVER = /\b(?:jangan|jgn|never|not|don'?t|won'?t|tidak|takkan|tak)\b[^.!?\n]{0,60}$/i;
 // Skips real advice such as "never share your TAC".
-const unlessWarned = search => text => search(text).filter(hit => !NEVER.test(text.slice(0, hit.start)));
+const unlessWarned = search => text => search(text).filter(hit => !NEVER.test(text.slice(Math.max(0, hit.start - 90), hit.start)));
 
 const CODE = String.raw`(?:\b(?:otp|tac|pin|cvv|password|kata\s?laluan)\b|\b(?:\d|six|enam)[\s-]?digits?\b|\b(?:kod|codes?)\b|card (?:number|details)|(?:nombor|no\.?|maklumat) kad\b(?! pengenalan)|(?:nombor|no\.?) akaun bank)`;
 const GIVE = String.raw`\b(?:send|give|share|tell|forward|enter|update|provide|bagi|beri|berikan|bg|hantar|kongsi|masukkan|isi|serahkan|diserahkan|tuntut)\b`;
@@ -44,7 +44,7 @@ const ASK = String.raw`\b(?:(?:give|lend|send|loan|borrow|spare)(?: (?:me|us))?|
 // Strengths are added up: 4 or more is a strong warning, 2 or 3 is "check first", 1 alone says nothing.
 export const SIGNS = [
   { id: "code", strength: 4, find: unlessWarned(find(new RegExp(`${GIVE}[^.!?\\n]{0,45}?${CODE}|${CODE}[^.!?\\n]{0,30}?${GIVE}|\\b(?:what(?:'?s| is)|tell me) your (?:otp|tac|pin|cvv|password)\\b|\\bapa (?:kod |no\\.? |nombor )?(?:otp|tac|pin|password|kata laluan)\\b`, "gi"))) },
-  { id: "app", strength: 4, find: find(/\S+\.apk\b|\b(?:install|muat turun|download|pasang)\b[^.!?\n]{0,30}\bapk\b/gi) },
+  { id: "app", strength: 4, find: find(/[^\s.]{0,60}\.apk\b|\b(?:install|muat turun|download|pasang)\b[^.!?\n]{0,30}\bapk\b/gi) },
   { id: "link", strength: 3, find: text => links(text).filter(l => l.kind === "unknown" || l.kind === "short") },
   { id: "family", strength: 3, find: find(/\b(?:new (?:phone )?number|(?:nombor|no\.?|number) (?:telefon )?baru|(?:phone|telefon|hp|handphone)(?: \w+)? (?:broke|broken|rosak|hilang|lost))\b/gi) },
   { id: "mule", strength: 4, find: find(/\b(?:sewa|beli|jual|pinjam|rent|sell)\b[^.!?\n]{0,20}(?:akaun bank|bank accounts?|kad atm)/gi) },
@@ -63,7 +63,11 @@ export const SIGNS = [
   { id: "money", strength: 2, find: unlessWarned(find(/\b(?:bank[ -]?in|transfer|pindahkan|deposit|top[ -]?up|bayar(?:an)?|pay|derma)\b[^.!?\n]{0,40}?(?:rm ?[\d,.]*\d|\bakaun\b|\baccount\b)/gi)) },
   { id: "ask", strength: 2, find: unlessWarned(find(new RegExp(ASK, "gi"))) },
   { id: "verify", strength: 2, find: unlessWarned(find(/\b(?:sahkan|verify|kemas ?kini|update)\b[^.!?\n]{0,25}\b(?:akaun|account|details|maklumat|nombor|number|alamat|registration)\b/gi)) },
-  { id: "pretend", strength: 2, find: text => links(text).some(l => l.kind === "unknown" || l.kind === "short") ? find(NAMES)(text).filter(h => !links(text).some(l => h.start >= l.start && h.end <= l.end)) : [] },
+  { id: "pretend", strength: 2, find: text => {
+    const found = links(text);
+    if (!found.some(l => l.kind === "unknown" || l.kind === "short")) return [];
+    return find(NAMES)(text).filter(h => !found.some(l => h.start >= l.start && h.end <= l.end));
+  } },
   { id: "officer", strength: 1, find: find(/\b(?:saya|hubungi|bercakap dengan|i am|this is|speak (?:to|with)|contact)\b[^.!?\n]{0,15}\b(?:pegawai|sarjan|inspektor|koperal|polis|kastam|officer|police|sergeant|inspector|customs|court)\b/gi) },
   { id: "payFirst", strength: 1, find: find(/\b(?:transfer|bank[ -]?in|bayar|deposit|pay)\b[^.!?\n]{0,30}\b(?:dulu|dahulu|first|upfront|untuk booking)\b/gi) },
   { id: "identity", strength: 2, find: unlessWarned(find(new RegExp(`${GIVE}[^.!?\\n]{0,25}?\\b(?:ic|mykad|kad pengenalan|passport|pasport)\\b`, "gi"))) },
@@ -71,6 +75,8 @@ export const SIGNS = [
   { id: "chat", strength: 1, find: text => [...links(text).filter(l => l.kind === "chat"), ...find(/\b(?:join|contact|hubungi)\b[^.!?\n]{0,20}\btelegram\b/gi)(text)] },
   { id: "urgent", strength: 1, find: find(/\b(?:segera|serta[- ]merta|urgent|immediately|hari ini (?:juga|sahaja)|(?:bayar|pay|tutup|claim|today)[^.!?\n]{0,15}(?:hari ini|sekarang|now|today)|(?:dalam masa|within) \d+ (?:jam|minit|hours?|minutes?)|before it expires|limited slots?|slot terhad|banyak orang nak|ramai tanya)\b/gi) },
 ];
+
+export const LIMIT = 20000;
 
 export function readable(text) {
   const letters = text.match(/\p{L}/gu) || [];
@@ -81,12 +87,12 @@ export function readable(text) {
 export const clean = text => text.normalize("NFKC").replace(/[\u00AD\u200B-\u200F\u202A-\u202E\u2060\uFEFF]/g, "").replace(/[\u2018\u2019]/g, "'").trim();
 
 export function check(raw) {
-  const text = clean(raw);
+  const text = clean(raw.slice(0, LIMIT));
   const signs = SIGNS.map(s => ({ id: s.id, strength: s.strength, hits: s.find(text) })).filter(s => s.hits.length)
     // "money" and "ask" are the same evidence, so they count once.
     .filter((s, _, all) => s.id !== "ask" || !all.some(o => o.id === "money"));
   const score = signs.reduce((total, s) => total + s.strength, 0);
   const tooShort = (text.match(/\p{L}/gu) || []).length < 8;
   const level = signs.length ? (score >= 4 ? "high" : score >= 2 ? "some" : "none") : !readable(text) ? "unread" : tooShort ? "short" : "none";
-  return { text, level, score, signs };
+  return { text, level, score, signs, cut: raw.length > LIMIT };
 }

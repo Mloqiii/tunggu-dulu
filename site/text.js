@@ -78,9 +78,9 @@ export const SIGNS = {
 };
 
 export const WORDS = {
-  ms: { found: n => `${n} tanda dijumpai`, message: "Mesej anda", empty: "Paste atau taip mesej dahulu.", paste: "Telefon anda tidak membenarkan paste automatik. Tekan lama dalam kotak, kemudian pilih Paste atau Tampal.",
+  ms: { found: n => `${n} tanda dijumpai`, cut: "Mesej ini terlalu panjang. Hanya 20,000 huruf pertama disemak, jadi semak bahagian selebihnya secara berasingan.", empty: "Paste atau taip mesej dahulu.", paste: "Telefon anda tidak membenarkan paste automatik. Tekan lama dalam kotak, kemudian pilih Paste atau Tampal.",
     share: (title, signs) => `Saya semak satu mesej di Tunggu Dulu.\n\n${title}\n${signs}\n\nBoleh tolong tengok sebelum saya buat apa-apa?`, copied: "Sudah dicopy. Paste dalam mesej kepada keluarga anda." },
-  en: { found: n => `${n} ${n === 1 ? "sign" : "signs"} found`, message: "Your message", empty: "Paste or type a message first.", paste: "Your phone doesn't allow automatic pasting. Press and hold inside the box, then choose Paste.",
+  en: { found: n => `${n} ${n === 1 ? "sign" : "signs"} found`, cut: "This message is very long. Only the first 20,000 characters are checked, so check the rest separately.", empty: "Paste or type a message first.", paste: "Your phone doesn't allow automatic pasting. Press and hold inside the box, then choose Paste.",
     share: (title, signs) => `I checked a message on Tunggu Dulu.\n\n${title}\n${signs}\n\nCan you take a look before I do anything?`, copied: "Copied. Paste it in a message to your family." },
 };
 

@@ -1,4 +1,4 @@
-import { check } from "./checker.js";
+import { check, LIMIT } from "./checker.js";
 import { EXAMPLES, LEVELS, SIGNS, WORDS } from "./text.js";
 
 const $ = id => document.getElementById(id);
@@ -31,6 +31,8 @@ function show(result) {
   $("result").className = `result ${result.level}`;
   $("verdict").textContent = title;
   $("advice").textContent = advice;
+  $("cut").textContent = words.cut;
+  $("cut").hidden = !result.cut;
   $("count").textContent = signs.length ? words.found(signs.length) : "";
   $("signs").replaceChildren(...signs.map(s => el("li", {}, el("strong", {}, SIGNS[lang()][s.id][0]), el("p", {}, SIGNS[lang()][s.id][1]))));
   $("quote").replaceChildren(...marked(result));
@@ -49,10 +51,11 @@ function run() {
   $("result").scrollIntoView({ block: "start", behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
 }
 
+box.addEventListener("input", () => { $("hint").textContent = box.value.length > LIMIT ? WORDS[lang()].cut : ""; });
 $("form").addEventListener("submit", event => { event.preventDefault(); run(); });
 $("paste").addEventListener("click", async () => {
   try {
-    box.value = (await navigator.clipboard.readText()).slice(0, box.maxLength);
+    box.value = await navigator.clipboard.readText();
     run();
   } catch {
     $("hint").textContent = WORDS[lang()].paste;

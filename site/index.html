@@ -27,7 +27,7 @@
     </div>
     <form class="bubble" id="form">
       <label for="message"><span lang="ms">Paste mesej di sini</span><span lang="en">Paste the message here</span></label>
-      <textarea id="message" maxlength="5000" spellcheck="false" autocomplete="off"></textarea>
+      <textarea id="message" spellcheck="false" autocomplete="off"></textarea>
       <div class="actions">
         <button class="main"><span lang="ms">Semak mesej</span><span lang="en">Check message</span></button>
         <button type="button" class="second" id="paste"><span lang="ms">Paste</span><span lang="en">Paste</span></button>
@@ -48,11 +48,11 @@
 
 <div class="wrap">
   <div class="result" id="result" hidden>
-    <div class="verdict"><h2 id="verdict" tabindex="-1"></h2><p id="advice"></p></div>
+    <div class="verdict"><h2 id="verdict" tabindex="-1"></h2><p id="advice"></p><p id="cut" hidden></p></div>
     <h3 id="count"></h3>
     <ul id="signs"></ul>
     <h3><span lang="ms">Mesej anda</span><span lang="en">Your message</span></h3>
-    <p id="quote"></p>
+    <p id="quote" tabindex="0"></p>
     <div id="next">
       <h3><span lang="ms">Cara semak</span><span lang="en">How to check</span></h3>
       <ul class="checks">

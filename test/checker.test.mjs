@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { test } from "node:test";
-import { check, links, SIGNS } from "../site/checker.js";
+import { check, LIMIT, links, SIGNS } from "../site/checker.js";
 import { EXAMPLES, SIGNS as WORDING } from "../site/text.js";
 
 const kind = text => links(text).map(l => l.kind);
@@ -54,10 +54,20 @@ test("accuracy stays at least as good as published", () => {
   assert.ok(hidden("scam").filter(l => l !== "none").length >= 23);
   assert.equal(hidden("genuine").filter(l => l === "high").length, 0);
 });
+test("a message over the limit says so, and one at the limit is fully checked", () => {
+  const risky = " hantar kod TAC", filler = "a b ".repeat(LIMIT);
+  const full = check(filler.slice(0, LIMIT - risky.length) + risky);
+  assert.equal(full.cut, false);
+  assert.ok(full.signs.some(s => s.id === "code"));
+  assert.equal(check(filler.slice(0, LIMIT) + risky).cut, true);
+});
+test("app files are still found", () => {
+  for (const m of ["KadKahwin.apk", "buka https://contoh.top/files/kad.v2.apk", "muat turun apk ini"]) assert.ok(ids(m).includes("app"), m);
+});
 test("a very long message is checked quickly", () => {
-  for (const part of ["bayar ", "a.", "jangan hantar kod ", "0123456789"]) {
+  for (const part of ["bayar ", "a.", "jangan hantar kod ", "0123456789", "a", "a-", "http://a.b/", "PDRM http://a.b/ "]) {
     const start = performance.now();
-    check(part.repeat(5000 / part.length));
+    check(part.repeat(LIMIT / part.length + 1));
     assert.ok(performance.now() - start < 500, part);
   }
 });
