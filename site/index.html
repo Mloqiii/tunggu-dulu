@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="ms">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<!-- connect-src is blocked by default-src, so the page cannot send a message anywhere even by mistake -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; base-uri 'none'; form-action 'none'">
+<title>Tunggu Dulu: semak mesej scam</title>
+<meta name="description" content="Dapat mesej pelik? Paste di sini untuk lihat tanda-tanda scam sebelum klik, balas atau bayar. Check a suspicious message in Malay or English.">
+<meta name="theme-color" content="#ffc021">
+<link rel="icon" href="logo.svg" type="image/svg+xml">
+<link rel="stylesheet" href="style.css">
+<script type="module" src="app.js"></script>
+</head>
+<body>
+<div class="top"><div class="wrap">
+  <header>
+    <div class="brand"><img src="logo.svg" alt="">Tunggu Dulu</div>
+    <div class="languages" role="group" aria-label="Bahasa / Language">
+      <button type="button" data-lang="ms" aria-pressed="true">Melayu</button><button type="button" data-lang="en" aria-pressed="false">English</button>
+    </div>
+  </header>
+  <main>
+    <div class="intro">
+      <h1><span lang="ms">Dapat mesej pelik? Tunggu dulu.</span><span lang="en">Got a strange message? Hold on.</span></h1>
+      <p><span lang="ms">Lihat tanda-tanda scam sebelum anda klik, balas atau bayar.</span><span lang="en">See the signs of a scam before you click, reply or pay.</span></p>
+    </div>
+    <form class="bubble" id="form">
+      <label for="message"><span lang="ms">Paste mesej di sini</span><span lang="en">Paste the message here</span></label>
+      <textarea id="message" maxlength="5000" spellcheck="false" autocomplete="off"></textarea>
+      <div class="actions">
+        <button class="main"><span lang="ms">Semak mesej</span><span lang="en">Check message</span></button>
+        <button type="button" class="second" id="paste"><span lang="ms">Paste</span><span lang="en">Paste</span></button>
+        <button type="button" class="second" id="clear"><span lang="ms">Clear</span><span lang="en">Clear</span></button>
+      </div>
+      <p class="hint" id="hint" role="status"></p>
+      <p class="private"><span lang="ms">Mesej anda disemak dalam peranti ini sahaja dan tidak dihantar kepada sesiapa.</span><span lang="en">Your message is checked on this device only and is not sent to anyone.</span></p>
+    </form>
+    <div class="examples">
+      <span lang="ms">Cuba contoh:</span><span lang="en">Try an example:</span>
+      <button type="button" data-example="summons"><span lang="ms">Saman polis</span><span lang="en">Police summons</span></button>
+      <button type="button" data-example="family"><span lang="ms">Anak tukar nombor</span><span lang="en">Child's new number</span></button>
+      <button type="button" data-example="job"><span lang="ms">Kerja mudah</span><span lang="en">Easy job</span></button>
+      <button type="button" data-example="bank"><span lang="ms">TAC bank sebenar</span><span lang="en">Real bank TAC</span></button>
+    </div>
+  </main>
+</div></div>
+
+<div class="wrap">
+  <div class="result" id="result" hidden>
+    <div class="verdict"><h2 id="verdict" tabindex="-1"></h2><p id="advice"></p></div>
+    <h3 id="count"></h3>
+    <ul id="signs"></ul>
+    <h3><span lang="ms">Mesej anda</span><span lang="en">Your message</span></h3>
+    <p id="quote"></p>
+    <div id="next">
+      <h3><span lang="ms">Cara semak</span><span lang="en">How to check</span></h3>
+      <ul class="checks">
+        <li><span lang="ms">Telefon orang atau syarikat itu melalui nombor yang anda cari sendiri, bukan nombor dalam mesej.</span><span lang="en">Call the person or company on a number you look up yourself, not the one in the message.</span></li>
+        <li><span lang="ms">Semak nombor telefon atau akaun bank di <a href="https://semakmule.rmp.gov.my" target="_blank" rel="noopener">Semak Mule (PDRM)</a>.</span><span lang="en">Check a phone number or bank account on <a href="https://semakmule.rmp.gov.my" target="_blank" rel="noopener">Semak Mule (police)</a>.</span></li>
+        <li><span lang="ms">Semak saman hanya di <a href="https://mybayar.rmp.gov.my" target="_blank" rel="noopener">MyBayar PDRM</a>.</span><span lang="en">Check summonses only on <a href="https://mybayar.rmp.gov.my" target="_blank" rel="noopener">MyBayar PDRM</a>.</span></li>
+        <li><span lang="ms">Semak pelaburan dalam <a href="https://www.sc.com.my/investor-alert" target="_blank" rel="noopener">senarai amaran Suruhanjaya Sekuriti</a>.</span><span lang="en">Check investments on the <a href="https://www.sc.com.my/investor-alert" target="_blank" rel="noopener">Securities Commission alert list</a>.</span></li>
+      </ul>
+      <div class="actions"><button type="button" class="main" id="share"><span lang="ms">Tanya keluarga</span><span lang="en">Ask my family</span></button><button type="button" class="second" id="again"><span lang="ms">Semak mesej lain</span><span lang="en">Check another message</span></button></div>
+      <p id="shared" role="status"></p>
+    </div>
+  </div>
+</div>
+
+<div class="help" id="help"><div class="wrap"><section>
+  <h2><span lang="ms">Sudah klik, bayar atau beri kod?</span><span lang="en">Already clicked, paid or gave a code?</span></h2>
+  <ol>
+    <li><span lang="ms">Telefon talian scam kebangsaan sekarang. Lagi cepat, lagi besar peluang wang dapat disekat.</span><span lang="en">Call the national scam line now. The sooner you call, the better the chance of stopping the money.</span><br><a class="call" href="tel:997"><span lang="ms">Telefon 997</span><span lang="en">Call 997</span></a></li>
+    <li><span lang="ms">Telefon juga talian 24 jam bank anda, dengan nombor di belakang kad. Minta mereka sekat akaun dan kad.</span><span lang="en">Also call your bank's 24-hour line, on the number behind your card. Ask them to block your account and card.</span></li>
+    <li><span lang="ms">Simpan tangkap layar, resit dan nombor akaun. Jangan delete mesej itu.</span><span lang="en">Keep screenshots, receipts and account numbers. Don't delete the message.</span></li>
+    <li><span lang="ms">Buat laporan polis secepat mungkin, dalam masa 24 jam.</span><span lang="en">Make a police report as soon as you can, within 24 hours.</span></li>
+  </ol>
+</section></div></div>
+
+<div class="wrap">
+  <section>
+    <h2><span lang="ms">Sejauh mana ia tepat?</span><span lang="en">How accurate is it?</span></h2>
+    <p><span lang="ms">Dalam ujian dengan 24 contoh scam yang belum pernah dilihat oleh penyemak ini, 23 dikesan dan 1 terlepas. Contoh itu kami tulis sendiri berdasarkan scam yang dilaporkan, jadi scam sebenar mungkin lebih sukar dikesan.</span><span lang="en">In a test with 24 scam examples the checker had never seen, it flagged 23 and missed 1. We wrote those examples ourselves from reported scams, so real ones may be harder to catch.</span></p>
+    <p><span lang="ms">Ia membaca perkataan sahaja. Ia tidak boleh mengesahkan pengirim, membuka pautan atau menyemak akaun bank. Jika ragu-ragu, jangan bayar.</span><span lang="en">It only reads words. It can't confirm who sent a message, open links or check bank accounts. If in doubt, don't pay.</span></p>
+  </section>
+  <footer>
+    <p><span lang="ms">Projek bebas oleh Muhammad Luqman. Bukan laman PDRM, bank atau kerajaan.</span><span lang="en">An independent project by Muhammad Luqman. Not a police, bank or government site.</span></p>
+    <p><span lang="ms">Nasihat berdasarkan maklumat</span><span lang="en">Advice based on information from</span> <a href="https://nfcc.jpm.gov.my/index.php/en/about-nsrc" target="_blank" rel="noopener">NFCC</a>. <a href="https://github.com/Mloqiii/tunggu-dulu" target="_blank" rel="noopener"><span lang="ms">Kod dan kaedah</span><span lang="en">Code and method</span></a></p>
+  </footer>
+</div>
+</body>
+</html>
